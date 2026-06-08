@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Hunnaid Husain — Computer Science student at MIT, researcher at the Wu Lab (CSAIL).">
+  <meta name="description" content="Hunnaid Husain — Computer Science student at MIT.">
   <title>Hunnaid Husain</title>
   <style>
     *, *::before, *::after {
@@ -290,7 +290,7 @@
   <main>
     <section id="about" class="hero container fade-in">
       <h1 class="hero__name">Hunnaid Husain</h1>
-      <p class="hero__tagline">Second-year Computer Science student at MIT | Researcher at the Wu Lab (CSAIL).</p>
+      <p class="hero__tagline">Second-year Computer Science student at MIT.</p>
       <p class="hero__about">I am passionate about machine learning, robotics, and automation. My current research focuses on stress-testing autonomous driving foundation models against infrastructure edge cases.</p>
     </section>
 
@@ -302,7 +302,7 @@
 
       <div class="projects__grid">
         <article class="project-card">
-          <h3 class="project-card__title">GeoBench (MIT CSAIL UROP)</h3>
+          <h3 class="project-card__title">GeoBench (UROP)</h3>
           <p class="project-card__description">Developing a counterfactual evaluation framework to test the robustness of autonomous driving models (like CAT-K) under international infrastructure distribution shifts.</p>
         </article>
 
@@ -330,7 +330,7 @@
       <ul class="footer__links">
         <li><a href="https://github.com/hunnaid" class="footer__link" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         <li><a href="https://linkedin.com/in/hunnaid" class="footer__link" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-        <li><a href="mailto:hello@hunnaid.com" class="footer__link">Email</a></li>
+        <li><a href="mailto:hunnaidhusain737@gmail.com" class="footer__link">Email</a></li>
       </ul>
     </div>
   </footer>
@@ -338,7 +338,6 @@
   <script>
     (function () {
       const navLinks = document.querySelectorAll('.nav__link[data-section]');
-      const sections = document.querySelectorAll('section, footer');
       const fadeElements = document.querySelectorAll('.fade-in');
 
       // Intersection observer for fade-in
@@ -356,30 +355,44 @@
 
       fadeElements.forEach((el) => fadeObserver.observe(el));
 
-      // Active nav link on scroll
-      const navObserver = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              const id = entry.target.id;
-              navLinks.forEach((link) => {
-                link.classList.toggle('nav__link--active', link.dataset.section === id);
-              });
-            }
-          });
-        },
-        { threshold: 0.3, rootMargin: `-${getComputedStyle(document.documentElement).getPropertyValue('--nav-height').trim() || '4rem'} 0px -50% 0px` }
-      );
+      const sectionIds = ['about', 'projects', 'contact'];
 
-      sections.forEach((section) => {
-        if (section.id) navObserver.observe(section);
-      });
+      function setActiveNav(activeId) {
+        navLinks.forEach((link) => {
+          link.classList.toggle('nav__link--active', link.dataset.section === activeId);
+        });
+      }
 
-      // Close mobile menu on link click (future-proofing)
+      function getActiveSection() {
+        const navHeight = document.querySelector('.nav').offsetHeight;
+        const scrollPos = window.scrollY + navHeight + 80;
+
+        let activeId = sectionIds[0];
+        for (const id of sectionIds) {
+          const section = document.getElementById(id);
+          if (section && section.offsetTop <= scrollPos) {
+            activeId = id;
+          }
+        }
+
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+          activeId = 'contact';
+        }
+
+        return activeId;
+      }
+
+      function updateActiveNav() {
+        setActiveNav(getActiveSection());
+      }
+
+      window.addEventListener('scroll', updateActiveNav, { passive: true });
+      window.addEventListener('resize', updateActiveNav);
+      updateActiveNav();
+
       navLinks.forEach((link) => {
         link.addEventListener('click', () => {
-          navLinks.forEach((l) => l.classList.remove('nav__link--active'));
-          link.classList.add('nav__link--active');
+          setActiveNav(link.dataset.section);
         });
       });
     })();
